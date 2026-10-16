@@ -1,11 +1,13 @@
 <?php
 /**
- * Fest im Code hinterlegte Kategorien für Beiträge (category) und Downloads
- * (download_kategorie). Beide Taxonomien lassen sich im Backend weder
- * erweitern, umbenennen noch löschen; zugewiesen wird nur über das eigene
- * Kategorie-Feld im Formular (siehe elfzwo_meta_box_schemas()), nicht über
- * die Seitenleiste. elfzwo_sync_kategorien() gleicht die Begriffe in der
- * Datenbank an, sobald sich die Liste ändert.
+ * Fest im Code hinterlegte Kategorien für Downloads (download_kategorie).
+ * Die Taxonomie lässt sich im Backend weder erweitern, umbenennen noch
+ * löschen; zugewiesen wird nur über das eigene Kategorie-Feld im Formular
+ * (siehe elfzwo_meta_box_schemas()). elfzwo_sync_kategorien() gleicht die
+ * Begriffe in der Datenbank an, sobald sich die Liste ändert.
+ *
+ * Beiträge haben keine Kategorien: die WordPress-Taxonomie "category" ist
+ * von Beiträgen gelöst und überall ausgeblendet.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,7 +19,7 @@ function elfzwo_kategorien( $taxonomy ) {
 	if ( 'download_kategorie' === $taxonomy ) {
 		return array( 'Allgemein', 'Aktive Mannschaft', 'Bürgerinformationen', 'Jugend', 'Verein' );
 	}
-	return array( 'Allgemein', 'Bürgerinformationen', 'Einsatzbericht', 'Jugendfeuerwehr', 'Kinderfeuerwehr', 'Verein' );
+	return array();
 }
 
 /** Alte Begriffe, die beim Abgleich in eine bestimmte neue Kategorie wandern (sonst "Allgemein"). */
@@ -34,8 +36,42 @@ function elfzwo_kategorien_umzug( $taxonomy ) {
 
 /** Taxonomien, für die die feste Liste gilt. */
 function elfzwo_kategorien_taxonomies() {
-	return array( 'category', 'download_kategorie' );
+	return array( 'download_kategorie' );
 }
+
+/** Beiträge ohne Kategorien: "category" ausblenden und von Beiträgen lösen. */
+function elfzwo_category_taxonomy_args( $args, $taxonomy ) {
+	if ( 'category' !== $taxonomy ) {
+		return $args;
+	}
+	$args['public']             = false;
+	$args['publicly_queryable'] = false;
+	$args['show_ui']            = false;
+	$args['show_in_menu']       = false;
+	$args['show_in_nav_menus']  = false;
+	$args['show_in_rest']       = false;
+	$args['show_tagcloud']      = false;
+	$args['show_admin_column']  = false;
+	$args['query_var']          = false;
+	$args['rewrite']            = false;
+	return $args;
+}
+add_filter( 'register_taxonomy_args', 'elfzwo_category_taxonomy_args', 10, 2 );
+
+function elfzwo_unregister_post_category() {
+	unregister_taxonomy_for_object_type( 'category', 'post' );
+}
+add_action( 'init', 'elfzwo_unregister_post_category' );
+
+/** Einmalig: die Kategorie-Archiv-URLs (/category/…) aus den Rewrite-Regeln entfernen. */
+function elfzwo_migrate_category_rewrites() {
+	if ( get_option( 'elfzwo_category_rewrites_removed' ) ) {
+		return;
+	}
+	flush_rewrite_rules( false );
+	update_option( 'elfzwo_category_rewrites_removed', 1 );
+}
+add_action( 'init', 'elfzwo_migrate_category_rewrites', 99 );
 
 function elfzwo_kategorien_taxonomy_args( $args, $taxonomy ) {
 	if ( ! in_array( $taxonomy, elfzwo_kategorien_taxonomies(), true ) ) {
@@ -107,10 +143,6 @@ function elfzwo_sync_kategorien() {
 			continue;
 		}
 		$fallback_id = $ids[ $wanted[0] ];
-		if ( 'category' === $taxonomy ) {
-			// Die Standard-Kategorie kann WordPress nicht löschen — vorher umstellen.
-			update_option( 'default_category', $fallback_id );
-		}
 
 		$existing = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) );
 		foreach ( is_wp_error( $existing ) ? array() : $existing as $term ) {

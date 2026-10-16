@@ -270,13 +270,7 @@ h1, h2, h1.font-display, h2.font-display {
   gap: 0.5rem;
 }
 
-/* Beitrags-Detailseite: Einstiegsabsatz größer, Bilder dürfen breiter als der Text werden. */
-.elfzwo-beitrag > p:first-child {
-  font-size: 1.25em;
-  line-height: 1.6;
-  color: var(--foreground);
-}
-
+/* Beitrags-Detailseite: Bilder dürfen breiter als der Text werden. */
 @media (min-width: 1024px) {
   .elfzwo-beitrag > .wp-block-image,
   .elfzwo-beitrag > .wp-block-gallery {

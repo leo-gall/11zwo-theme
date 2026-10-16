@@ -94,17 +94,6 @@ function elfzwo_meta_box_schemas() {
 			),
 		),
 
-		// -------------------------------------------------------- Beitrag (Aktuelles)
-		'post_type:post' => array(
-			array(
-				'id'     => 'elfzwo_post_details',
-				'title'  => 'Aktuelles — Zusatzangaben',
-				'fields' => array(
-					array( 'key' => 'kategorie', 'label' => 'Kategorie', 'type' => 'taxonomy_select', 'taxonomy' => 'category' ),
-				),
-			),
-		),
-
 	);
 }
 
@@ -622,9 +611,6 @@ function elfzwo_save_meta_boxes( $post_id, $post ) {
 					}
 					if ( in_array( $field['taxonomy'], elfzwo_kategorien_taxonomies(), true ) && $term_id && ! elfzwo_kategorie_is_valid_term( $term_id, $field['taxonomy'] ) ) {
 						continue;
-					}
-					if ( 'category' === $field['taxonomy'] && ! $term_id ) {
-						$term_id = (int) get_option( 'default_category' );
 					}
 					wp_set_object_terms( $post_id, $term_id ? array( $term_id ) : array(), $field['taxonomy'], false );
 					continue;
