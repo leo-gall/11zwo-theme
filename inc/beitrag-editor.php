@@ -53,11 +53,16 @@ function elfzwo_beitrag_editor_assets() {
 }
 add_action( 'admin_enqueue_scripts', 'elfzwo_beitrag_editor_assets' );
 
-/** Fotos im Editor genauso abgerundet zeigen wie auf der Website (.prose img in theme.css). */
+/**
+ * Fotos im Editor genauso abgerundet zeigen wie auf der Website (.prose img
+ * in theme.css); im Format-Menü nur die Überschriften-Ebenen, die die
+ * Website unterhalb des Beitragstitels (h1) gestaltet.
+ */
 function elfzwo_beitrag_mce_content_style( $init ) {
 	if ( elfzwo_is_beitrag_editor() ) {
 		$style                 = 'img { max-width: 100%; height: auto; border-radius: 1rem; }';
 		$init['content_style'] = trim( ( $init['content_style'] ?? '' ) . ' ' . $style );
+		$init['block_formats'] = 'Absatz=p;Überschrift=h2;Zwischenüberschrift=h3;Kleine Überschrift=h4';
 	}
 	return $init;
 }
