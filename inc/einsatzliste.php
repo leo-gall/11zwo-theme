@@ -213,7 +213,8 @@ function elfzwo_einsatz_details( $post_id ) {
 	?>
 	<div class="elfzwo-einsatz-klappe-inhalt bg-cream px-5 py-4 md:px-6">
 		<?php if ( $bericht ) : ?>
-			<div class="max-w-3xl space-y-2 text-[0.95rem] leading-relaxed text-foreground/85"><?php echo apply_filters( 'the_content', $bericht ); // phpcs:ignore -- Kern-Filter ?></div>
+			<?php // "prose" gestaltet Links wie in Beiträgen; make_clickable verlinkt eingetippte Adressen. ?>
+			<div class="prose max-w-3xl space-y-2 text-[0.95rem] leading-relaxed text-foreground/85"><?php echo apply_filters( 'the_content', make_clickable( $bericht ) ); // phpcs:ignore -- Kern-Filter ?></div>
 		<?php else : ?>
 			<p class="text-[0.95rem] text-smoke">Zu diesem Einsatz gibt es keinen Bericht.</p>
 		<?php endif; ?>
