@@ -3,8 +3,7 @@
  * Einsätze-Seite: Verteilung nach Einsatzart (Ringdiagramm) und Tabelle eines
  * Jahres. Dieselbe Ansicht liefert der erste Seitenaufruf und der AJAX-
  * Endpunkt, über den assets/js/einsaetze.js das Jahr ohne Neuladen wechselt.
- * Administratoren sehen in der Tabelle zusätzlich unveröffentlichte Einsätze;
- * das Diagramm zählt nur veröffentlichte.
+ * Administratoren sehen zusätzlich unveröffentlichte Einsätze, auch im Diagramm.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -120,18 +119,14 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 	$jahr = in_array( (int) $jahr, $jahre, true ) ? (int) $jahr : ( $jahre[0] ?? (int) gmdate( 'Y' ) );
 
 	$im_jahr = array_values( array_filter( $alle, function ( $e ) use ( $jahr ) { return $e['jahr'] === $jahr; } ) );
+	$anzahl  = count( $im_jahr );
 	$arten   = elfzwo_einsatz_arten();
 	$status  = elfzwo_einsatz_status_labels();
 	$admin   = current_user_can( 'manage_options' );
-
-	// Das Diagramm zählt nur veröffentlichte Einsätze.
 	$je_art  = array_fill_keys( array_keys( $arten ), 0 );
 	foreach ( $im_jahr as $e ) {
-		if ( 'publish' === $e['status'] ) {
-			$je_art[ $e['art'] ]++;
-		}
+		$je_art[ $e['art'] ]++;
 	}
-	$anzahl = array_sum( $je_art );
 
 	ob_start();
 	?>
@@ -148,10 +143,9 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 		<?php endif; ?>
 	</div>
 
-	<?php if ( ! $im_jahr ) : ?>
+	<?php if ( ! $anzahl ) : ?>
 		<p class="mt-6 text-smoke">Für dieses Jahr sind noch keine Einsätze eingetragen.</p>
 	<?php else : ?>
-		<?php if ( $anzahl ) : ?>
 		<div class="mt-10 grid items-center gap-8 border border-border p-6 sm:grid-cols-[12rem_1fr] md:p-8">
 			<div class="relative mx-auto h-48 w-48">
 				<?php echo elfzwo_einsaetze_ring( $je_art, $anzahl ); // phpcs:ignore -- bereits escaped ?>
@@ -172,7 +166,6 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 				</ul>
 			</div>
 		</div>
-		<?php endif; ?>
 
 		<div class="mt-10 overflow-x-auto" data-einsaetze-tabelle>
 			<table class="w-full border-collapse text-left md:min-w-[44rem]">
