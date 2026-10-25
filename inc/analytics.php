@@ -3,7 +3,10 @@
  * Umami Analytics (cookielos, Umami Cloud). Gezählt wird nur auf der echten
  * Domain (data-domains) — lokale Umgebungen und die Staging-Adresse bleiben
  * außen vor — und nicht für angemeldete Redakteure, damit deren eigene
- * Aufrufe die Statistik nicht verfälschen. Eigene Events: assets/js/umami-events.js.
+ * Aufrufe die Statistik nicht verfälschen. Administratoren bekommen zusätzlich
+ * Umamis Opt-out-Schalter (localStorage "umami.disabled") gesetzt, damit ihr
+ * Browser auch nach dem Abmelden nicht mitgezählt wird. Eigene Events:
+ * assets/js/umami-events.js.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,3 +40,13 @@ function elfzwo_umami_script_attributes( $tag, $handle ) {
 	);
 }
 add_filter( 'script_loader_tag', 'elfzwo_umami_script_attributes', 10, 2 );
+
+/** Merkt Admin-Browser dauerhaft als "nicht zählen" vor (gilt auch abgemeldet). */
+function elfzwo_umami_admin_optout() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	echo "<script>try{localStorage.setItem('umami.disabled','1')}catch(e){}</script>\n";
+}
+add_action( 'wp_head', 'elfzwo_umami_admin_optout', 1 );
+add_action( 'admin_head', 'elfzwo_umami_admin_optout' );

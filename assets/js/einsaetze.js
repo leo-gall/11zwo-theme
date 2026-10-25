@@ -1,7 +1,9 @@
 /**
  * Einsätze-Seite als Single-Page-App: Jahreswechsel lädt nur die Ansicht neu
  * (AJAX, Adresse per History-API), die Legende filtert die Tabelle nach
- * Einsatzart und ein Klick auf eine Zeile klappt die Details darunter auf.
+ * Einsatzart, über dem Diagramm lässt sich zwischen Verteilung und
+ * Jahresvergleich umschalten und ein Klick auf eine Zeile klappt die Details
+ * darunter auf.
  */
 ( function () {
 	var bereich = document.querySelector( '[data-einsaetze]' );
@@ -10,6 +12,23 @@
 	}
 	var inhalt = bereich.querySelector( '[data-einsaetze-inhalt]' );
 	var seite  = window.location.href.split( '?' )[ 0 ].split( '#' )[ 0 ];
+	// Gewähltes Diagramm bleibt beim Jahreswechsel erhalten.
+	var ansicht = 'ring';
+
+	function zeigeAnsicht( neu ) {
+		var diagramm = inhalt.querySelector( '[data-diagramm]' );
+		if ( ! diagramm || ! diagramm.querySelector( '[data-ansicht-teil="' + neu + '"]' ) ) {
+			return;
+		}
+		ansicht = neu;
+		diagramm.dataset.ansicht = neu;
+		diagramm.querySelectorAll( '[data-ansicht-teil]' ).forEach( function ( teil ) {
+			teil.hidden = teil.dataset.ansichtTeil !== neu;
+		} );
+		diagramm.querySelectorAll( '[data-ansicht-wahl]' ).forEach( function ( knopf ) {
+			knopf.setAttribute( 'aria-pressed', knopf.dataset.ansichtWahl === neu ? 'true' : 'false' );
+		} );
+	}
 
 	function filtere( art ) {
 		inhalt.querySelectorAll( '[data-zeile]' ).forEach( function ( zeile ) {
@@ -69,6 +88,7 @@
 					throw new Error();
 				}
 				inhalt.innerHTML = antwort.data.html;
+				zeigeAnsicht( ansicht );
 				breiteMerken();
 				inhalt.style.opacity = '';
 				if ( verlauf ) {
@@ -92,6 +112,11 @@
 		if ( jahr ) {
 			e.preventDefault();
 			ladeJahr( jahr.dataset.jahr, true );
+			return;
+		}
+		var wahl = e.target.closest( '[data-ansicht-wahl]' );
+		if ( wahl ) {
+			zeigeAnsicht( wahl.dataset.ansichtWahl );
 			return;
 		}
 		var knopf = e.target.closest( '[data-filter]' );
