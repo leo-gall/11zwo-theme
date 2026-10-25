@@ -498,11 +498,6 @@ tr[data-zeile][data-offen] {
   background: var(--cream);
 }
 
-/* Jahresvergleich braucht die ganze Breite, die Legende rutscht darunter. */
-[data-ansicht="verlauf"] .elfzwo-diagramm-raster {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .elfzwo-einsatz-details > td {
   padding: 0;
 }

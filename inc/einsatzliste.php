@@ -1,10 +1,10 @@
 <?php
 /**
- * Einsätze-Seite: Verteilung nach Einsatzart (Ringdiagramm oder Jahresvergleich
- * als Liniendiagramm) und Tabelle eines Jahres. Dieselbe Ansicht liefert der
- * erste Seitenaufruf und der AJAX-Endpunkt, über den assets/js/einsaetze.js das
- * Jahr ohne Neuladen wechselt. Administratoren sehen in der Tabelle zusätzlich
- * unveröffentlichte Einsätze; die Diagramme zählen nur veröffentlichte.
+ * Einsätze-Seite: Verteilung nach Einsatzart (Ringdiagramm) und Tabelle eines
+ * Jahres. Dieselbe Ansicht liefert der erste Seitenaufruf und der AJAX-
+ * Endpunkt, über den assets/js/einsaetze.js das Jahr ohne Neuladen wechselt.
+ * Administratoren sehen in der Tabelle zusätzlich unveröffentlichte Einsätze;
+ * das Diagramm zählt nur veröffentlichte.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -112,80 +112,6 @@ function elfzwo_einsaetze_ring( $je_art, $anzahl ) {
 	return $svg . '</svg>';
 }
 
-/**
- * Jahresvergleich als Liniendiagramm: je Einsatzart eine Linie über alle Jahre.
- * Das SVG wird auf die Fläche gestreckt (Striche und Punkte bleiben dank
- * non-scaling-stroke gleich dick), die Beschriftung liegt als HTML darüber.
- */
-function elfzwo_einsaetze_verlauf( $je_jahr, $jahr ) {
-	$arten  = elfzwo_einsatz_arten();
-	$jahre  = array_keys( $je_jahr );
-	$hoechst = max( 1, max( array_map( 'max', $je_jahr ) ) );
-	$schritt = 1;
-	foreach ( array( 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500 ) as $s ) {
-		$schritt = $s;
-		if ( $hoechst / $s <= 4 ) {
-			break;
-		}
-	}
-	$oben = (int) ceil( $hoechst / $schritt ) * $schritt;
-	$x    = function ( $i ) use ( $jahre ) {
-		return count( $jahre ) > 1 ? round( 100 * $i / ( count( $jahre ) - 1 ), 3 ) : 50;
-	};
-	$y    = function ( $n ) use ( $oben ) {
-		return round( 100 - 100 * $n / $oben, 3 );
-	};
-
-	$svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">';
-	for ( $wert = 0; $wert <= $oben; $wert += $schritt ) {
-		$svg .= sprintf( '<line x1="0" x2="100" y1="%1$s" y2="%1$s" stroke="#e2e2e2" stroke-width="1" vector-effect="non-scaling-stroke"/>', $y( $wert ) );
-	}
-	$aktuell = array_search( $jahr, $jahre, true );
-	if ( false !== $aktuell ) {
-		$svg .= sprintf( '<line x1="%1$s" x2="%1$s" y1="0" y2="100" stroke="#1a1a1a" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>', $x( $aktuell ) );
-	}
-	foreach ( $arten as $art => $info ) {
-		$punkte = array();
-		$marken = '';
-		foreach ( $jahre as $i => $j ) {
-			$punkte[] = $x( $i ) . ' ' . $y( $je_jahr[ $j ][ $art ] );
-			// Strich der Länge 0 mit runden Enden = Punkt, der beim Strecken rund bleibt.
-			$marken  .= sprintf(
-				'<path d="M%1$s %2$sh0" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>%3$s %4$s: %5$s</title></path>',
-				$x( $i ),
-				$y( $je_jahr[ $j ][ $art ] ),
-				esc_html( $info['label'] ),
-				esc_html( $j ),
-				esc_html( $je_jahr[ $j ][ $art ] )
-			);
-		}
-		$svg .= sprintf(
-			'<g stroke="%1$s" fill="none" data-art="%2$s" class="transition-opacity"><polyline points="%3$s" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>%4$s</g>',
-			esc_attr( $info['farbe'] ),
-			esc_attr( $art ),
-			esc_attr( implode( ' ', $punkte ) ),
-			$marken
-		);
-	}
-	$svg .= '</svg>';
-
-	ob_start();
-	?>
-	<div class="relative h-56 pb-7 pl-8 sm:h-64 lg:h-80">
-		<div class="relative mx-2 h-full">
-			<?php for ( $wert = 0; $wert <= $oben; $wert += $schritt ) : ?>
-				<span class="absolute -left-10 w-6 -translate-y-1/2 text-right text-xs text-smoke" style="top:<?php echo esc_attr( $y( $wert ) ); ?>%"><?php echo esc_html( $wert ); ?></span>
-			<?php endfor; ?>
-			<?php echo $svg; // phpcs:ignore -- bereits escaped ?>
-			<?php foreach ( $jahre as $i => $j ) : ?>
-				<span class="absolute top-full mt-2 -translate-x-1/2 text-xs <?php echo $j === $jahr ? 'font-bold text-foreground' : 'text-smoke'; ?>" style="left:<?php echo esc_attr( $x( $i ) ); ?>%"><?php echo esc_html( $j ); ?></span>
-			<?php endforeach; ?>
-		</div>
-	</div>
-	<?php
-	return ob_get_clean();
-}
-
 /** Komplette Ansicht für ein Jahr: Kopf mit Jahren, Verteilung, Tabelle. */
 function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 	$alle  = elfzwo_einsaetze_alle();
@@ -198,21 +124,13 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 	$status  = elfzwo_einsatz_status_labels();
 	$admin   = current_user_can( 'manage_options' );
 
-	// Diagramme nur aus veröffentlichten Einsätzen, lückenlos vom ersten bis zum letzten Jahr.
-	$je_jahr = array();
-	$jahre_v = array_column( array_filter( $alle, function ( $e ) { return 'publish' === $e['status']; } ), 'jahr' );
-	if ( $jahre_v ) {
-		foreach ( range( max( $jahre_v ), min( $jahre_v ) ) as $j ) {
-			$je_jahr[ $j ] = array_fill_keys( array_keys( $arten ), 0 );
+	// Das Diagramm zählt nur veröffentlichte Einsätze.
+	$je_art  = array_fill_keys( array_keys( $arten ), 0 );
+	foreach ( $im_jahr as $e ) {
+		if ( 'publish' === $e['status'] ) {
+			$je_art[ $e['art'] ]++;
 		}
-		foreach ( $alle as $e ) {
-			if ( 'publish' === $e['status'] ) {
-				$je_jahr[ $e['jahr'] ][ $e['art'] ]++;
-			}
-		}
-		ksort( $je_jahr );
 	}
-	$je_art = $je_jahr[ $jahr ] ?? array_fill_keys( array_keys( $arten ), 0 );
 	$anzahl = array_sum( $je_art );
 
 	ob_start();
@@ -234,24 +152,11 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 		<p class="mt-6 text-smoke">Für dieses Jahr sind noch keine Einsätze eingetragen.</p>
 	<?php else : ?>
 		<?php if ( $anzahl ) : ?>
-		<div class="mt-10 border border-border p-6 md:p-8" data-diagramm data-ansicht="ring">
-			<?php if ( count( $je_jahr ) > 1 ) : ?>
-				<div class="mb-6 flex justify-end gap-2" role="group" aria-label="Diagramm wählen">
-					<?php foreach ( array( 'ring' => 'Verteilung ' . $jahr, 'verlauf' => 'Jahresvergleich' ) as $ansicht => $label ) : ?>
-						<button type="button" data-ansicht-wahl="<?php echo esc_attr( $ansicht ); ?>" aria-pressed="<?php echo 'ring' === $ansicht ? 'true' : 'false'; ?>" class="border border-border px-3 py-1.5 text-sm font-bold text-foreground hover:border-signal hover:text-signal aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-white"><?php echo esc_html( $label ); ?></button>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-			<div class="elfzwo-diagramm-raster grid items-center gap-8 sm:grid-cols-[12rem_1fr]">
-			<div class="relative mx-auto h-48 w-48" data-ansicht-teil="ring">
+		<div class="mt-10 grid items-center gap-8 border border-border p-6 sm:grid-cols-[12rem_1fr] md:p-8">
+			<div class="relative mx-auto h-48 w-48">
 				<?php echo elfzwo_einsaetze_ring( $je_art, $anzahl ); // phpcs:ignore -- bereits escaped ?>
 				<span class="absolute inset-0 grid place-items-center text-center leading-tight"><span><span class="block font-display text-4xl font-black"><?php echo esc_html( $anzahl ); ?></span><span class="text-sm text-smoke">Einsätze</span></span></span>
 			</div>
-			<?php if ( count( $je_jahr ) > 1 ) : ?>
-				<div data-ansicht-teil="verlauf" hidden>
-					<?php echo elfzwo_einsaetze_verlauf( $je_jahr, $jahr ); // phpcs:ignore -- bereits escaped ?>
-				</div>
-			<?php endif; ?>
 			<div>
 				<ul class="mt-3 grid gap-x-10 gap-y-1 xl:grid-cols-2">
 					<?php foreach ( $arten as $art => $info ) : ?>
@@ -265,7 +170,6 @@ function elfzwo_einsaetze_ansicht( $jahr, $seite_url ) {
 						</li>
 					<?php endforeach; ?>
 				</ul>
-			</div>
 			</div>
 		</div>
 		<?php endif; ?>
