@@ -18,14 +18,15 @@ function elfzwo_einsatz_arten() {
 		'thl'    => array( 'label' => 'Technische Hilfeleistung', 'farbe' => '#1f6fd1' ),
 		'fr'     => array( 'label' => 'First Responder', 'farbe' => '#2e8b45' ),
 		'abc'    => array( 'label' => 'ABC', 'farbe' => '#ef7d00' ),
-		'info'   => array( 'label' => 'Info', 'farbe' => '#878787' ),
+		'sonstige' => array( 'label' => 'Sonstige', 'farbe' => '#878787' ),
 	);
 }
 
 /**
  * Einsatzart aus dem Stichwort: "B …" Brand, "ABC …" ABC, THL mit "VU"
  * Verkehrsunfall, THL mit "First Responder" First Responder, übrige THL
- * Technische Hilfeleistung, alles andere (SON, INFO) Info.
+ * Technische Hilfeleistung, alles andere (SON, INF, Freiwillige Tätigkeit)
+ * Sonstige.
  */
 function elfzwo_einsatz_art( $stichwort ) {
 	$stichwort = wp_specialchars_decode( (string) $stichwort, ENT_QUOTES );
@@ -43,7 +44,7 @@ function elfzwo_einsatz_art( $stichwort ) {
 	if ( 'THL' === $kuerzel ) {
 		return preg_match( '/\bVU\b/', $stichwort ) ? 'vu' : 'thl';
 	}
-	return 'info';
+	return 'sonstige';
 }
 
 /** Status unveröffentlichter Einsätze mit Hinweis für die Tabelle. */

@@ -573,6 +573,8 @@ function elfzwo_einsatzstichwoerter()
         "INF VERKEHRSSICHERUNG" => [["Sonstiges", "Verkehrssicherung"]],
         "INF WACHBESETZUNG" => [["Sonstiges", "Wachbesetzung"]],
         "INF ZAHNARZTNOTDIENST" => [["Auskunft", "Zahnarztnotdienst"]],
+        // Eigenes Stichwort, nicht von der Leitstelle alarmiert.
+        "Freiwillige Tätigkeit" => [["", ""]],
     ];
 }
 
