@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "elfzwo/kontakt",
+	"title": "Kontakt",
+	"description": "Roter Abschnitt mit Überschrift, Text, E-Mail-Adresse und Telefonnummer (Ziel der \"Mach mit\"-Links).",
+	"category": "elfzwo-blocks",
+	"icon": "email",
+	"textdomain": "11zwo",
+	"attributes": {
+		"title": { "type": "string", "default": "Mach mit." },
+		"text": { "type": "string", "default": "Ohne Vorerfahrung! Schreib uns eine E-Mail oder ruf an, wir melden uns bei dir." },
+		"email": { "type": "string", "default": "feuerwehr@greifenberg-ammersee.de" },
+		"telefon": { "type": "string", "default": "08192 / 7404" }
+	},
+	"supports": { "html": false },
+	"render": "file:./render.php",
+	"editorScript": "file:./edit.js"
+}
