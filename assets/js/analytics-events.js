@@ -1,19 +1,19 @@
 /**
- * Eigene Umami-Events (siehe inc/analytics.php): Mach-mit-Formular, Downloads,
- * angesehene Einsätze (assets/js/einsaetze.js) und Beiträge. Seitenaufrufe
- * zählt Umami selbst. Das Umami-Skript lädt "defer"; Events davor warten in
- * einer Schlange.
+ * Eigene Events für lgll Analytics (siehe inc/analytics.php): Mach-mit-Formular,
+ * Downloads, angesehene Einsätze (assets/js/einsaetze.js) und Beiträge.
+ * Seitenaufrufe zählt das Skript selbst. Es lädt "defer"; Events davor warten
+ * in einer Schlange. Keine personenbezogenen Daten (Name, E-Mail) mitschicken.
  */
 ( function () {
 	var warteschlange = [];
 
 	function bereit() {
-		return window.umami && typeof window.umami.track === 'function';
+		return typeof window.lgll === 'function';
 	}
 
 	function track( name, data ) {
 		if ( bereit() ) {
-			window.umami.track( name, data );
+			window.lgll( name, data );
 		} else {
 			warteschlange.push( [ name, data ] );
 		}
@@ -23,7 +23,7 @@
 
 	window.addEventListener( 'load', function () {
 		if ( bereit() ) {
-			warteschlange.splice( 0 ).forEach( function ( e ) { window.umami.track( e[ 0 ], e[ 1 ] ); } );
+			warteschlange.splice( 0 ).forEach( function ( e ) { window.lgll( e[ 0 ], e[ 1 ] ); } );
 		}
 	} );
 
@@ -62,8 +62,6 @@
 			return;
 		}
 		track( 'Mach mit abgeschickt', {
-			name: form.elements.name.value.trim(),
-			email: form.elements.kontakt.value.trim(),
 			interesse: form.elements.interesse ? form.elements.interesse.value : '',
 		} );
 	} );
