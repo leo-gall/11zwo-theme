@@ -2,18 +2,19 @@
  * Eigene Events für lgll Analytics (siehe inc/analytics.php): Mach-mit-Formular,
  * Downloads, angesehene Einsätze (assets/js/einsaetze.js) und Beiträge.
  * Seitenaufrufe zählt das Skript selbst. Es lädt "defer"; Events davor warten
- * in einer Schlange. Keine personenbezogenen Daten (Name, E-Mail) mitschicken.
+ * in einer Schlange. Ein Event ist ein Name plus Details (JSON-Objekt) für
+ * trackEvent(). Keine personenbezogenen Daten (Name, E-Mail) mitschicken.
  */
 ( function () {
 	var warteschlange = [];
 
 	function bereit() {
-		return typeof window.lgll === 'function';
+		return typeof window.trackEvent === 'function';
 	}
 
 	function track( name, data ) {
 		if ( bereit() ) {
-			window.lgll( name, data );
+			window.trackEvent( name, data );
 		} else {
 			warteschlange.push( [ name, data ] );
 		}
@@ -23,7 +24,7 @@
 
 	window.addEventListener( 'load', function () {
 		if ( bereit() ) {
-			warteschlange.splice( 0 ).forEach( function ( e ) { window.lgll( e[ 0 ], e[ 1 ] ); } );
+			warteschlange.splice( 0 ).forEach( function ( e ) { window.trackEvent( e[ 0 ], e[ 1 ] ); } );
 		}
 	} );
 
