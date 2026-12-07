@@ -94,6 +94,7 @@ require get_template_directory() . '/inc/beitrag-editor.php';
 require get_template_directory() . '/inc/einsatzstichwoerter.php';
 require get_template_directory() . '/inc/kategorien.php';
 require get_template_directory() . '/inc/einsatz-nummern.php';
+require get_template_directory() . '/inc/einsatz-loeschen.php';
 require get_template_directory() . '/inc/analytics.php';
 require get_template_directory() . '/inc/einsatzliste.php';
 require get_template_directory() . '/inc/aktuelles-feed.php';
